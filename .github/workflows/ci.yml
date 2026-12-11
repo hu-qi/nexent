@@ -1,0 +1,25 @@
+name: ci
+
+# 此前本仓没有任何 CI：tests/test_*.py 与 ruff 配置都存在，但从未自动运行。
+on:
+  push:
+    branches: [ci-check]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dev deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+      - name: Lint (ruff)
+        run: ruff check src tests
+      - name: Tests
+        # 包未安装，测试通过 PYTHONPATH=src 导入 nexent
+        run: PYTHONPATH=src python -m pytest tests -q
